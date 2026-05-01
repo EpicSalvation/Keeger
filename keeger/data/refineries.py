@@ -1,8 +1,7 @@
 """
 Refinery processing method data for Star Citizen Alpha 4.7.
 
-Each method modifies three dimensions of the refining job relative to a notional
-baseline (Gaskin Process, which is treated as the 1.0 reference point):
+Each method modifies three dimensions of the refining job:
 
   yield_multiplier — fraction of raw ore mass recovered as refined product.
                      Values > 1.0 mean more refined material per SCU hauled.
@@ -11,14 +10,22 @@ baseline (Gaskin Process, which is treated as the 1.0 reference point):
   time_multiplier  — relative wall-clock time for the job to complete.
                      Values > 1.0 mean longer waits before you can collect.
 
-All multipliers are community-consensus estimates for Alpha 4.7. The refinery
-UI shows absolute values; these relative multipliers are reverse-engineered from
-player data on https://robertsspaceindustries.com/spectrum and community wikis.
-Mark all values as approximate until verified against current patch notes.
+The exact in-game numbers are not published by CIG. The values below are coarse
+approximations derived from UEX's qualitative Low/Moderate/High ratings for
+yield, cost, and speed (see https://uexcorp.space/mining/methods), mapped onto
+a numeric scale:
+
+  yield: Low=1.05, Moderate=1.15, High=1.25
+  cost:  Low=0.85, Moderate=1.10, High=1.40
+  time:  Fast=0.80, Moderate=1.10, Slow=1.40
+
+Every entry is therefore an approximation — the relative ordering between
+methods on each axis should be trustworthy, but absolute magnitudes are not.
+Verify against current community sources before committing to a large run.
 
 Note on "Farron Exchange": community shorthand for what the in-game UI labels
 "Ferron Exchange". The community spelling is used in engine code for consistency
-with external guides and Discord tooling; the official spelling is noted below.
+with existing tooling; the official spelling is noted below.
 """
 
 from typing import TypedDict
@@ -30,53 +37,71 @@ class RefineryMethod(TypedDict):
     time_multiplier: float    # relative job duration; > 1.0 takes longer
 
 
-# Keyed by the community name for each method. Where the in-game label differs
-# it is noted in the inline comment.
 REFINERY_METHODS: dict[str, RefineryMethod] = {
-    "Dinyx Solventation": {
-        # Strong yield improvement at moderate cost increase. Popular for
-        # mid-value ores where recovery rate dominates the profit equation.
-        "yield_multiplier": 1.18,   # approximate
-        "cost_multiplier": 1.25,    # approximate
-        "time_multiplier": 1.30,    # approximate
-    },
-    "Electrostarolysis": {
-        # Highest raw yield in the game; also the most expensive and slowest.
-        # Best reserved for Quantainium runs where every recovered SCU matters.
-        "yield_multiplier": 1.25,   # approximate
-        "cost_multiplier": 1.40,    # approximate
-        "time_multiplier": 1.50,    # approximate
-    },
-    "Farron Exchange": {
-        # In-game label: "Ferron Exchange" — community consistently uses "Farron".
-        # The community favourite for general-purpose runs: good yield with
-        # manageable cost and time penalties. See engine/refinery.py for the
-        # quality-sensitive yield adjustment unique to this method.
-        "yield_multiplier": 1.20,   # approximate
-        "cost_multiplier": 1.15,    # approximate
-        "time_multiplier": 1.10,    # approximate
-    },
-    "Cendre-Grava": {
-        # Lowest cost and fastest turnaround. Yield takes a meaningful hit, so
-        # this only makes sense when station fees are a bottleneck or time is
-        # the primary constraint (e.g., org events with a tight schedule).
+    "Cormack Method": {
+        # Low yield, moderate cost, fast turnaround. Useful when speed
+        # dominates and the ore being run is not particularly valuable.
         "yield_multiplier": 1.05,   # approximate
-        "cost_multiplier": 0.85,    # approximate
-        "time_multiplier": 0.75,    # approximate
-    },
-    "Pyrometric Decrystallization": {
-        # Mid-table across all three dimensions. A safe default when Farron
-        # Exchange queues are full at a busy station.
-        "yield_multiplier": 1.12,   # approximate
         "cost_multiplier": 1.10,    # approximate
-        "time_multiplier": 1.15,    # approximate
-    },
-    "Gaskin Process": {
-        # Baseline method. No yield bonus; slightly discounted fees and a fast
-        # turnaround. Used as the 1.0 reference for all other multipliers here.
-        "yield_multiplier": 1.00,   # approximate — reference baseline
-        "cost_multiplier": 0.90,    # approximate
         "time_multiplier": 0.80,    # approximate
     },
-    # TODO: Add Therion processing method (yield/cost/time data needed)
+    "Dinyx Solventation": {
+        # High yield at low cost, paid for with the longest queue times in
+        # the game. The pick when you can afford to leave the run overnight.
+        "yield_multiplier": 1.25,   # approximate
+        "cost_multiplier": 0.85,    # approximate
+        "time_multiplier": 1.40,    # approximate
+    },
+    "Electrostarolysis": {
+        # Middle of the road across all three dimensions — no standout
+        # advantage but no severe penalty either.
+        "yield_multiplier": 1.15,   # approximate
+        "cost_multiplier": 1.10,    # approximate
+        "time_multiplier": 1.10,    # approximate
+    },
+    "Farron Exchange": {
+        # In-game label: "Ferron Exchange". High yield with moderate fees and
+        # a slow queue. See engine/refinery.py for the quality-sensitive yield
+        # adjustment unique to this method.
+        "yield_multiplier": 1.25,   # approximate
+        "cost_multiplier": 1.10,    # approximate
+        "time_multiplier": 1.40,    # approximate
+    },
+    "Gaskin Process": {
+        # Moderate yield at high cost, fast turnaround. Pays for speed when
+        # other fast methods (Cormack, XCR) can't deliver enough yield.
+        "yield_multiplier": 1.15,   # approximate
+        "cost_multiplier": 1.40,    # approximate
+        "time_multiplier": 0.80,    # approximate
+    },
+    "Kazen Winnowing": {
+        # Low yield with moderate cost and queue time. Rarely the best pick;
+        # included for completeness and edge cases (specific material biases
+        # not modelled here).
+        "yield_multiplier": 1.05,   # approximate
+        "cost_multiplier": 1.10,    # approximate
+        "time_multiplier": 1.10,    # approximate
+    },
+    "Pyrometric Chromalysis": {
+        # High yield, but pays for it with high fees AND a slow queue. Only
+        # makes sense for premium ores where the extra recovered SCU justifies
+        # both penalties.
+        "yield_multiplier": 1.25,   # approximate
+        "cost_multiplier": 1.40,    # approximate
+        "time_multiplier": 1.40,    # approximate
+    },
+    "Thermonatic Deposition": {
+        # Moderate yield and cost with a slow queue. A reasonable fallback
+        # when faster moderate-yield methods are tied up at a busy station.
+        "yield_multiplier": 1.15,   # approximate
+        "cost_multiplier": 1.10,    # approximate
+        "time_multiplier": 1.40,    # approximate
+    },
+    "XCR Reaction": {
+        # Low yield, high cost, fast turnaround. Niche pick when wall-clock
+        # time matters more than profit margin (e.g., contract deadlines).
+        "yield_multiplier": 1.05,   # approximate
+        "cost_multiplier": 1.40,    # approximate
+        "time_multiplier": 0.80,    # approximate
+    },
 }

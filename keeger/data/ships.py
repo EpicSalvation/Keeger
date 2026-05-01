@@ -22,6 +22,11 @@ class Ship(TypedDict):
 # Keyed by the in-game ship name. Only dedicated mining vessels are listed;
 # multi-role ships with mining modules (e.g. Vulture) are excluded because their
 # cargo economics differ enough to warrant a separate data set.
+#
+# TODO: Add salvage support — salvage ships (Vulture, MISC Fortune, Reclaimer)
+# don't fit the mining yield model since they recover RMC/CM from hulls rather
+# than refining raw ore. Likely wants a separate SALVAGE_SHIPS dict, a parallel
+# salvage engine module, and a second GUI tab so the two flows stay isolated.
 SHIPS: dict[str, Ship] = {
     "Prospector": {
         # Solo miner. Low cargo makes it ideal for high-value, low-volume ores
@@ -36,5 +41,14 @@ SHIPS: dict[str, Ship] = {
         "crew": 3,
         "cargo_scu": 96,
         "laser_slots": 3,
+    },
+    "Golem": {
+        # Drake's entry-level solo miner. Same cargo footprint as the
+        # Prospector (32 SCU, split across two 16 SCU containers) and a
+        # single retractable mining arm. Smaller hull lets it work cave
+        # systems the Prospector can't reach.
+        "crew": 1,
+        "cargo_scu": 32,
+        "laser_slots": 1,
     },
 }

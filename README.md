@@ -57,6 +57,3 @@ player data — they should be verified against current community sources (e.g.
 sc-trade.tools, the Star Citizen wiki, or RSI Spectrum) before committing to a
 large mining run, as commodity prices and refinery parameters shift between
 patches.
-
-The Therion refinery processing method is absent from `data/refineries.py`
-pending reliable yield/cost/time data.
