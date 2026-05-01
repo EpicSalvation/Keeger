@@ -18,7 +18,7 @@ from data.ships import SHIPS
 from engine.quality import (
     QUALITY_CRAFT_THRESHOLD,
     QUALITY_REFINE_MINIMUM,
-    assess_quality,
+    Quality,
     is_craft_grade,
     is_worth_refining,
 )
@@ -44,7 +44,7 @@ class Recommendation:
 def recommend(
     ship_name: str,
     material_name: str,
-    quality: int,
+    quality: Quality,
     method_name: str,
 ) -> Recommendation:
     """
@@ -58,7 +58,7 @@ def recommend(
     Args:
         ship_name:     must match a key in data.ships.SHIPS.
         material_name: must match a key in data.materials.MATERIALS.
-        quality:       ore quality integer 0–1000.
+        quality:       ore quality as a Quality instance.
         method_name:   must match a key in data.refineries.REFINERY_METHODS.
 
     Returns:
@@ -67,7 +67,7 @@ def recommend(
     ship = SHIPS[ship_name]
     material = MATERIALS[material_name]
     cargo_scu = ship["cargo_scu"]
-    quality_tier = assess_quality(quality)
+    quality_tier = quality.tier()
 
     # Quality is below the economic floor for refining. Return early with zeros
     # to make clear that no yield figures are meaningful for this load.
@@ -75,7 +75,7 @@ def recommend(
         return Recommendation(
             action="HOLD — QUALITY TOO LOW",
             rationale=(
-                f"Quality {quality} is below the {QUALITY_REFINE_MINIMUM} minimum. "
+                f"Quality {quality.value} is below the {QUALITY_REFINE_MINIMUM} minimum. "
                 "Refinery fees would exceed recovered value. Wait for a better vein."
             ),
             cargo_scu=cargo_scu,
@@ -93,11 +93,11 @@ def recommend(
     # the quality score is high enough to produce a meaningful stat roll.
     # Selling is always the fallback for non-crafting materials or mid-quality ore.
     if is_craft_grade(quality) and material["crafting_relevant"]:
-        tier_label = quality_tier  # "high" or "premium"
+        tier_label = quality_tier  # "High"
         return Recommendation(
             action="REFINE + CRAFT",
             rationale=(
-                f"Quality {quality} ({tier_label}) clears the {QUALITY_CRAFT_THRESHOLD} "
+                f"Quality {quality.value} ({tier_label}) clears the {QUALITY_CRAFT_THRESHOLD} "
                 f"craft threshold. {material_name} is blueprint-relevant — craft output "
                 "value should exceed raw ore sale value at this purity."
             ),
@@ -113,7 +113,7 @@ def recommend(
         reason_parts.append(f"{material_name} has no current blueprint use")
     else:
         reason_parts.append(
-            f"Quality {quality} is below the {QUALITY_CRAFT_THRESHOLD} craft threshold"
+            f"Quality {quality.value} is below the {QUALITY_CRAFT_THRESHOLD} craft threshold"
         )
     reason_parts.append("sell refined ore at the best available commodity terminal")
 

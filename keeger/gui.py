@@ -18,6 +18,7 @@ import FreeSimpleGUI as sg
 
 from data.materials import MATERIALS
 from data.ships import SHIPS
+from engine.quality import Quality
 from engine.refinery import method_display_names
 from engine.route import recommend, Recommendation
 
@@ -138,13 +139,9 @@ def main() -> None:
             # and is guaranteed to be a valid key.
             raw_quality = values["-QUALITY-"].strip()
             try:
-                quality = int(raw_quality)
-            except ValueError:
+                quality = Quality(int(raw_quality))
+            except (ValueError, TypeError):
                 _show_error(window, f"Quality must be an integer 0–1000, got: {raw_quality!r}")
-                continue
-
-            if not (0 <= quality <= 1000):
-                _show_error(window, f"Quality {quality} is out of range (0–1000).")
                 continue
 
             # Hand off to the engine — no logic here, just a function call.

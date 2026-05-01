@@ -15,7 +15,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
 
 from keeger.engine.refinery import compute_yield
 from keeger.engine.route import recommend
-from keeger.engine.quality import QUALITY_REFINE_MINIMUM, QUALITY_CRAFT_THRESHOLD
+from keeger.engine.quality import QUALITY_REFINE_MINIMUM, QUALITY_CRAFT_THRESHOLD, Quality
 
 
 # ---------------------------------------------------------------------------
@@ -35,7 +35,7 @@ def test_farron_exchange_high_quality_yield_is_positive() -> None:
     addressed separately.
     """
     cargo_scu = 32  # Prospector capacity
-    quality = 750
+    quality = Quality(750)
     yield_scu = compute_yield(cargo_scu, quality, "Farron Exchange")
     assert yield_scu > 0.0, (
         f"Expected positive yield for quality=750 / Farron Exchange, got {yield_scu}"
@@ -50,7 +50,7 @@ def test_standard_method_yield_is_positive_at_mid_quality() -> None:
     a substantial positive figure for refineable ore quality.
     """
     cargo_scu = 96  # MOLE capacity
-    quality = QUALITY_CRAFT_THRESHOLD  # 700
+    quality = Quality(QUALITY_CRAFT_THRESHOLD)  # 700
     yield_scu = compute_yield(cargo_scu, quality, "Electrostarolysis")
     assert yield_scu > 0.0, (
         f"Expected positive yield for quality={quality} / Electrostarolysis, "
@@ -72,7 +72,7 @@ def test_sub_minimum_quality_returns_hold() -> None:
     rec = recommend(
         ship_name="Prospector",
         material_name="Laranite",
-        quality=QUALITY_REFINE_MINIMUM - 1,  # 499 — just under the floor
+        quality=Quality(QUALITY_REFINE_MINIMUM - 1),  # 499 — just under the floor
         method_name="Farron Exchange",
     )
     assert rec.action == "HOLD — QUALITY TOO LOW", (
@@ -95,7 +95,7 @@ def test_craft_threshold_quality_with_relevant_material_returns_craft() -> None:
     rec = recommend(
         ship_name="Prospector",
         material_name="Laranite",
-        quality=750,
+        quality=Quality(750),
         method_name="Farron Exchange",
     )
     assert rec.action == "REFINE + CRAFT", (
@@ -114,7 +114,7 @@ def test_non_crafting_material_returns_sell_regardless_of_quality() -> None:
     rec = recommend(
         ship_name="MOLE",
         material_name="Copper",
-        quality=950,  # well above premium threshold
+        quality=Quality(950),  # well above premium threshold
         method_name="Gaskin Process",
     )
     assert rec.action == "SELL", (
@@ -132,10 +132,10 @@ def test_premium_quality_crafting_material_returns_craft() -> None:
     rec = recommend(
         ship_name="Prospector",
         material_name="Quantainium",
-        quality=950,
+        quality=Quality(950),
         method_name="Farron Exchange",
     )
     assert rec.action == "REFINE + CRAFT", (
         f"Expected REFINE + CRAFT for premium Quantainium, got: {rec.action!r}"
     )
-    assert rec.quality_tier == "premium"
+    assert rec.quality_tier == "High"

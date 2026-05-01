@@ -18,6 +18,7 @@ import sys
 
 from data.materials import MATERIALS
 from data.ships import SHIPS
+from engine.quality import Quality
 from engine.refinery import method_display_names
 from engine.route import recommend
 
@@ -130,8 +131,10 @@ def main() -> None:
 
     args = parser.parse_args()
 
-    if not (0 <= args.quality <= 1000):
-        parser.error(f"Quality must be 0–1000, got {args.quality}")
+    try:
+        quality = Quality(args.quality)
+    except ValueError as exc:
+        parser.error(str(exc))
 
     ship_name = _resolve_name(args.ship, list(SHIPS.keys()), "ship")
     material_name = _resolve_name(args.material, list(MATERIALS.keys()), "material")
@@ -140,7 +143,7 @@ def main() -> None:
     rec = recommend(
         ship_name=ship_name,
         material_name=material_name,
-        quality=args.quality,
+        quality=quality,
         method_name=method_name,
     )
 

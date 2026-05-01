@@ -16,9 +16,10 @@ with how far quality deviates from the mid-point of the range (500).
 
 from data.refineries import REFINERY_METHODS
 from data.materials import MATERIALS
+from engine.quality import Quality
 
 
-def compute_yield(cargo_scu: int, quality: int, method_name: str) -> float:
+def compute_yield(cargo_scu: int, quality: Quality, method_name: str) -> float:
     """
     Compute estimated refined yield in SCU.
 
@@ -28,7 +29,7 @@ def compute_yield(cargo_scu: int, quality: int, method_name: str) -> float:
 
     Args:
         cargo_scu:   ship cargo capacity in SCU (raw ore volume).
-        quality:     ore quality score, integer 0–1000.
+        quality:     ore quality as a Quality instance.
         method_name: must match a key in data.refineries.REFINERY_METHODS.
 
     Returns:
@@ -44,12 +45,12 @@ def compute_yield(cargo_scu: int, quality: int, method_name: str) -> float:
         # Farron Exchange is uniquely sensitive to ore purity: quality above the
         # midpoint amplifies yield; quality below it reduces yield. The adjustment
         # is normalised so that quality = 500 produces no change from base.
-        quality_adjustment = (quality - 500) / 300.0
+        quality_adjustment = (quality.value - 500) / 300.0
         return base_yield * (1.0 + quality_adjustment)
 
     # Standard methods receive a modest quality bonus — higher-purity ore
     # loses less mass during processing regardless of which method is used.
-    quality_bonus = (quality / 1000.0) * 0.10
+    quality_bonus = (quality.value / 1000.0) * 0.10
     return base_yield * (1.0 + quality_bonus)
 
 

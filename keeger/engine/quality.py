@@ -10,6 +10,8 @@ to recommend. Keeping them here, named and centralised, means every engine
 module references the same definitions — changing a threshold is a one-line edit.
 """
 
+from dataclasses import dataclass
+
 
 # Below this quality score, the refinery overhead (fees + time) exceeds the
 # expected value of the recovered product for most ore types. Don't bother
@@ -26,30 +28,49 @@ QUALITY_CRAFT_THRESHOLD: int = 700
 QUALITY_PREMIUM: int = 900
 
 
-def assess_quality(quality: int) -> str:
+@dataclass
+class Quality:
+    """Ore quality score in the range 0–1000, with tier classification."""
+
+    value: int
+
+    def __post_init__(self) -> None:
+        if not (0 <= self.value <= 1000):
+            raise ValueError(f"Quality must be 0–1000, got {self.value}")
+
+    def tier(self) -> str:
+        """Return the three-band tier label: 'High', 'Mid', or 'Low'."""
+        if self.value >= QUALITY_CRAFT_THRESHOLD:
+            return "High"
+        if self.value >= QUALITY_REFINE_MINIMUM:
+            return "Mid"
+        return "Low"
+
+
+def assess_quality(quality: Quality) -> str:
     """
-    Return a human-readable quality tier label for a raw quality score.
+    Return a human-readable quality tier label for a quality score.
 
     Labels map directly to the crafted_values tiers in data.blueprints so that
     the engine can look up projected item value without any additional branching.
 
     Args:
-        quality: integer 0–1000 representing ore purity.
+        quality: a Quality instance.
 
     Returns:
         One of "premium", "high", "mid", or "low". "low" means below the
         refine minimum — the ore should not be processed.
     """
-    if quality >= QUALITY_PREMIUM:
+    if quality.value >= QUALITY_PREMIUM:
         return "premium"
-    if quality >= QUALITY_CRAFT_THRESHOLD:
+    if quality.value >= QUALITY_CRAFT_THRESHOLD:
         return "high"
-    if quality >= QUALITY_REFINE_MINIMUM:
+    if quality.value >= QUALITY_REFINE_MINIMUM:
         return "mid"
     return "low"
 
 
-def is_worth_refining(quality: int) -> bool:
+def is_worth_refining(quality: Quality) -> bool:
     """
     Return True if the quality score clears the minimum refinement threshold.
 
@@ -57,16 +78,16 @@ def is_worth_refining(quality: int) -> bool:
     directly; it keeps the threshold logic in one place.
 
     Args:
-        quality: integer 0–1000.
+        quality: a Quality instance.
     """
-    return quality >= QUALITY_REFINE_MINIMUM
+    return quality.value >= QUALITY_REFINE_MINIMUM
 
 
-def is_craft_grade(quality: int) -> bool:
+def is_craft_grade(quality: Quality) -> bool:
     """
     Return True if the quality score meets or exceeds the crafting threshold.
 
     Args:
-        quality: integer 0–1000.
+        quality: a Quality instance.
     """
-    return quality >= QUALITY_CRAFT_THRESHOLD
+    return quality.value >= QUALITY_CRAFT_THRESHOLD
